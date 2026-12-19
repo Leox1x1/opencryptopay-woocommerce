@@ -1,0 +1,22 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: php -v
+      - run: find opencryptopay tests -name '*.php' -exec php -l {} \; | tee /tmp/php-log && ! grep -q 'Errors parsing' /tmp/php-log
+      - run: node --check opencryptopay/blocks.js
+      - run: php tests/payments.php
+      - run: php tests/checkout.php
+      - run: zip -r opencryptopay.zip opencryptopay
+      - uses: actions/upload-artifact@v4
+        with:
+          name: woocommerce-plugin
+          path: opencryptopay.zip
